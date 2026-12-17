@@ -1,0 +1,13 @@
+{
+  "appId": "com.ostora.tv",
+  "appName": "tv",
+  "webDir": "dist/client",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "minWebViewVersion": 55
+  }
+}
