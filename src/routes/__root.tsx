@@ -13,9 +13,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "icon", href: import.meta.env.BASE_URL + "favicon.png", type: "image/png" },
+      { rel: "manifest", href: import.meta.env.BASE_URL + "manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: import.meta.env.BASE_URL + "apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,
