@@ -1,4 +1,4 @@
-export type Channel = { id: string; name: string; category: string; image: string; url: string; kind: string; agent: string; referer: string };
+export type Channel = { id: string; name: string; category: string; image: string; url: string; kind: string; agent: string; referer: string; kid?: string; key?: string };
 export type Catalog = { items: Channel[]; version: string };
 export const WEEK = 7 * 24 * 60 * 60 * 1000;
 export function cacheIsFresh(savedAt: number, now: number) { return savedAt <= now && now - savedAt < WEEK; }
@@ -12,7 +12,7 @@ export function parseCatalog(value: unknown): Catalog {
     const r = raw as Record<string, unknown>;
     if (typeof r['name'] !== 'string' || typeof r['url'] !== 'string' || !/^https?:\/\//i.test(r['url'])) continue;
     const str = (key: string, fallback = '') => typeof r[key] === 'string' ? r[key] as string : fallback;
-    items.push({ id: `${str('id', String(index))}-${index}`, name: str('name'), category: str('category', 'أخرى'), image: str('image'), url: str('url'), kind: str('kind', 'other'), agent: str('agent'), referer: str('referer') });
+    items.push({ id: `${str('id', String(index))}-${index}`, name: str('name'), category: str('category', 'أخرى'), image: str('image'), url: str('url'), kind: str('kind', 'other'), agent: str('agent'), referer: str('referer'), ...drmKeys(r['drm']) });
   }
   if (!items.length) throw new Error('ما لقينا قنوات صالحة. تأكد من حقول name و url.');
   return { items, version: typeof obj?.version === 'string' ? obj.version : '1.0' };
@@ -49,4 +49,10 @@ function openCache(): Promise<IDBDatabase> {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
+}
+
+function drmKeys(drm: unknown): { kid?: string; key?: string } {
+  if (!drm || typeof drm !== 'object') return {};
+  const d = drm as Record<string, unknown>;
+  return typeof d['kid_hex'] === 'string' && typeof d['key_hex'] === 'string' ? { kid: d['kid_hex'] as string, key: d['key_hex'] as string } : {};
 }
