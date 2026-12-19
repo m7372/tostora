@@ -1,5 +1,5 @@
 // يحوّل ملفات البناء لتشتغل على متصفحات أندرويد القديمة (أندرويد ٦ والشاشات)
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { transformSync } from 'esbuild';
 import { transform as cssTransform } from 'lightningcss';
@@ -58,5 +58,8 @@ html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/g, (whole, attrs, bod
   if (!body.trim() || /type="application\/(ld\+)?json"/.test(attrs)) return whole;
   try { return `<script${attrs}>${/type="module"/.test(attrs) ? jsModule(body) : js(body)}</script>`; } catch { return whole; }
 });
+// مكتبة تعويض للدوال الحديثة الناقصة في المتصفحات القديمة، تُحمَّل قبل أي سكربت
+copyFileSync('node_modules/core-js-bundle/minified.js', join(dir, 'legacy-polyfills.js'));
+html = html.replace(/<head>/, m => `${m}<script src="${process.env.BASE_PATH || '/'}legacy-polyfills.js"></script>`);
 writeFileSync(htmlPath, lowerOklch(html));
 console.log('legacy ok');
